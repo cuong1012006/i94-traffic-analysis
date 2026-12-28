@@ -89,10 +89,7 @@ Ma trận nhầm lẫn và điểm chưa làm tròn được xuất từ cùng l
 - Ngày thay đổi do lễ, thời tiết hoặc sự kiện chỉ có thể đối chiếu từ bản ghi. Cờ bất thường chỉ cho biết mức độ khác biệt với tham chiếu train.
 
 ## Thành viên
-
-| Họ và tên | MSSV |...|
-| Nguyễn Xuân Cương| 12424043 |...|
-| | | |
+| Nguyễn Xuân Cương| 12424043 |
 
 ## Tài liệu và kho tham khảo
 
