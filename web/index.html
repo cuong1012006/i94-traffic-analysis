@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#155be5">
+  <title>I-94 Traffic</title>
+  <link rel="icon" href="/static/road.svg">
+  <link rel="stylesheet" href="/static/styles.css?v=7">
+  <script defer src="/static/app.js?v=7"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Trang chủ I-94 Traffic"><img src="/static/road.svg" width="36" height="36" alt="">I-94 <span>Traffic</span></a>
+      <nav aria-label="Màn hình">
+        <a href="/" data-nav="day"><i data-icon="dashboard"></i>Tổng quan</a>
+        <a href="/du-bao" data-nav="forecast"><i data-icon="trend"></i>Dự báo</a>
+        <a href="/danh-gia" data-nav="evaluation"><i data-icon="bars"></i>Đánh giá</a>
+      </nav>
+      <div class="utilities">
+        <span class="dataset" id="dataset"><i data-icon="database"></i>Dữ liệu 2012 – 2018</span>
+        <button class="icon-button" id="help" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng"><i data-icon="help"></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="day-screen" hidden>
+      <header class="day-hero">
+        <div class="location"><i data-icon="pin"></i> Cao tốc I-94 <b>·</b> Minnesota, Hoa Kỳ</div>
+        <h1>Lưu lượng theo ngày</h1>
+        <div class="day-actions">
+          <div class="date-nav">
+            <button id="prev-day" aria-label="Ngày trước" title="Ngày trước"><i data-icon="left"></i></button>
+            <label class="date-display" for="day-input">
+              <i data-icon="calendar"></i><span id="date-label">Chọn ngày</span><i data-icon="down"></i>
+              <input type="date" id="day-input" aria-label="Ngày quan sát" required>
+            </label>
+            <button id="next-day" aria-label="Ngày sau" title="Ngày sau"><i data-icon="right"></i></button>
+          </div>
+          <button class="glass" type="button" id="export-day" disabled title="Xuất CSV"><i data-icon="download"></i>Xuất CSV</button>
+        </div>
+      </header>
+      <p class="status" id="day-status" role="status"></p>
+      <div id="day-content" hidden>
+        <div class="summary day-summary">
+          <article class="stat">
+            <div class="stat-label"><i data-icon="car"></i><span id="day-total-label">Tổng lưu lượng</span></div>
+            <div class="stat-value"><strong id="day-total"></strong><span>xe</span></div>
+            <div class="sub"><b id="day-change"></b><span id="day-compare"></span></div>
+          </article>
+          <article class="stat">
+            <div class="stat-label"><i data-icon="clock" class="orange"></i><span id="peak-label">Giờ cao điểm</span></div>
+            <div class="stat-value"><strong id="peak-at"></strong></div>
+            <div class="sub" id="peak-volume"></div>
+          </article>
+          <article class="stat">
+            <div class="stat-label"><i data-icon="layers" class="violet"></i>Kiểu ngày</div>
+            <div class="stat-value"><strong id="day-type"></strong></div>
+            <div class="sub"><span id="day-flag"></span><span id="day-context"></span></div>
+          </article>
+          <article class="stat">
+            <div class="stat-label"><i data-icon="check" class="teal"></i>Dữ liệu quan sát</div>
+            <div class="stat-value"><strong id="day-count"></strong><span>giờ</span></div>
+            <div class="observation-strip" id="observation-strip" aria-hidden="true"></div>
+            <small id="day-imputed"></small>
+          </article>
+        </div>
+        <div class="day-grid">
+          <article class="panel chart-panel">
+            <header class="panel-heading">
+              <h2>Lưu lượng theo giờ</h2>
+              <label class="toggle"><input type="checkbox" id="compare" checked><span></span>So với tuần trước</label>
+            </header>
+            <div class="chart-legend">
+              <span><i class="legend-line"></i><span id="chart-date"></span></span>
+              <span id="compare-legend"><i class="legend-line previous"></i><span id="compare-date"></span></span>
+              <span id="imputed-legend"><i class="legend-line imputed"></i>Giờ nội suy</span>
+            </div>
+            <div class="plot" id="plot-area">
+              <canvas id="day-chart" role="img" aria-label="Lưu lượng theo 24 giờ, đơn vị xe mỗi giờ. Chọn giờ để xem dự báo hoặc dùng bảng dưới biểu đồ."></canvas>
+              <output id="chart-tip" class="chart-tip" hidden></output>
+            </div>
+            <details>
+              <summary><i data-icon="table"></i>Xem số liệu từng giờ<i data-icon="down"></i></summary>
+              <div class="table-wrap">
+                <table><thead><tr><th scope="col">Giờ</th><th scope="col">Xe/giờ</th><th scope="col">Nguồn</th><th scope="col">Tuần trước</th><th scope="col">Dự báo</th></tr></thead><tbody id="day-table"></tbody></table>
+              </div>
+            </details>
+          </article>
+          <article class="panel quick">
+            <header class="panel-heading">
+              <h2><i data-icon="bolt"></i>Dự báo giờ kế tiếp</h2>
+            </header>
+            <div class="quick-control">
+              <label for="quick-hour">Giờ quan sát</label>
+              <select id="quick-hour"></select>
+            </div>
+            <p class="note" id="quick-state" role="status"></p>
+            <div id="quick-result" hidden>
+              <div class="prediction" id="quick-prediction">
+                <div><span id="quick-target"></span><strong id="quick-level"></strong></div>
+                <div class="ring" id="quick-ring"><b id="quick-percent"></b></div>
+              </div>
+              <div class="probability-list" id="quick-probs"></div>
+            </div>
+            <a id="quick-link" class="button soft" href="/du-bao">Xem chi tiết dự báo<i data-icon="arrow"></i></a>
+          </article>
+        </div>
+        <article class="panel week-panel">
+          <header class="panel-heading">
+            <div><h2>Bản đồ nhiệt theo tuần</h2><p id="week-range"></p></div>
+            <div class="heat-key">
+              <span id="week-scale"><span>0</span><i class="heat-gradient" aria-hidden="true"></i><span id="week-maximum"></span></span>
+              <span><i class="heat-gap" aria-hidden="true"></i> Thiếu bản ghi</span>
+            </div>
+          </header>
+          <div class="table-wrap" id="week-map"></div>
+          <div class="heat-foot"><p class="note" id="week-reading"></p><span class="note">Chọn một ô có số liệu để xem ngày và dự báo.</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="forecast-screen" hidden>
+      <header class="page-header">
+        <div><h1>Dự báo giờ kế tiếp</h1><p>Nhập số xe tại điểm đo I-94 theo giờ địa phương Minnesota.</p></div>
+        <div class="modes" role="group" aria-label="Nguồn số liệu">
+          <button data-mode="manual"><i data-icon="edit"></i>Nhập tay</button>
+          <button data-mode="csv"><i data-icon="upload"></i>Tệp CSV</button>
+          <button data-mode="archive"><i data-icon="history"></i>Lịch sử</button>
+        </div>
+      </header>
+      <div class="forecast-grid">
+        <article class="panel entry">
+          <form id="manual-form" class="entry-form" hidden>
+            <header class="panel-heading"><h2>Số liệu quan sát</h2><button type="button" class="link" id="fill-example">Dùng mẫu 2018</button></header>
+            <div class="fields">
+              <label>Ngày quan sát<input type="date" name="date" required min="1900-01-01" max="2200-12-31"></label>
+              <label>Giờ quan sát<select name="hour" required></select></label>
+              <label class="full">Số xe trong giờ quan sát<input type="number" name="volume_t" min="0" max="99999" step="1" inputmode="numeric" placeholder="Nhập số xe đã đếm" required></label>
+            </div>
+            <h3>Lưu lượng trước đó <small>Không bắt buộc</small></h3>
+            <div class="fields">
+              <label>Trước 1 giờ<input name="volume_t_1" type="number" min="0" max="99999" inputmode="numeric" placeholder="Xe/giờ"></label>
+              <label>Trước 2 giờ<input name="volume_t_2" type="number" min="0" max="99999" inputmode="numeric" placeholder="Xe/giờ"></label>
+              <label>Cùng giờ hôm trước<input name="volume_t_24" type="number" min="0" max="99999" inputmode="numeric" placeholder="Xe/giờ"></label>
+              <label>Cùng giờ tuần trước<input name="volume_t_168" type="number" min="0" max="99999" inputmode="numeric" placeholder="Xe/giờ"></label>
+            </div>
+            <details>
+              <summary><i data-icon="cloud"></i>Thời tiết tại giờ quan sát<i data-icon="down"></i></summary>
+              <div class="fields">
+                <label class="full">Trạng thái thời tiết<select name="weather_description"><option value="">Chưa rõ</option></select></label>
+                <label>Nhiệt độ (°C)<input type="number" name="temp_c" min="-100" max="70" step="any" placeholder="°C"></label>
+                <label>Độ che phủ mây (%)<input type="number" name="clouds_all" min="0" max="100" step="any" placeholder="%"></label>
+                <label>Mưa (mm/giờ)<input type="number" name="rain_1h" min="0" max="1000" step="any" placeholder="mm"></label>
+                <label>Tuyết (mm/giờ)<input type="number" name="snow_1h" min="0" max="1000" step="any" placeholder="mm"></label>
+              </div>
+            </details>
+            <p class="note">Nếu thiếu số liệu, hãy để trống. Mô hình dùng giá trị thay thế đã học trên tập huấn luyện.</p>
+            <div class="form-actions"><button type="submit"><i data-icon="bolt"></i>Dự báo</button><button class="outline" type="reset">Đặt lại</button></div>
+          </form>
+          <form id="csv-form" class="entry-form" hidden>
+            <h2>Nhập số liệu theo giờ</h2>
+            <p class="note">Web sẽ dự báo từ giờ mới nhất trong tệp. Tệp chỉ được xử lý trong bộ nhớ của máy chạy web.</p>
+            <label class="file-area"><i data-icon="upload"></i>Chọn tệp CSV<input type="file" accept=".csv,text/csv" name="file" required><span class="note">UTF-8 · Tối đa 5 MB, 60.000 dòng</span></label>
+            <a href="/api/sample.csv" class="link" download><i data-icon="download"></i>Tải tệp mẫu từ dữ liệu 2018</a>
+            <div class="instructions">
+              <h3>Định dạng tệp</h3>
+              <p>Dùng dấu phẩy để ngăn cách các cột. Mỗi dòng cần có thời điểm <code>date_time</code> và số xe <code>traffic_volume</code>.</p>
+              <p>Ví dụ từ dữ liệu I-94</p><pre>date_time,traffic_volume
+2018-09-30 22:00,1450
+2018-09-30 23:00,954</pre>
+              <p>Nên có 7 ngày liên tục và giờ hiện tại để đủ các mốc so sánh. Nếu có thời tiết, dùng các cột như tệp mẫu, với <code>temp</code> theo Kelvin.</p>
+            </div>
+            <button type="submit"><i data-icon="bolt"></i>Dự báo từ tệp</button>
+          </form>
+          <form id="archive-form" class="entry-form" hidden>
+            <h2>Tra cứu dữ liệu lịch sử</h2>
+            <p class="note" id="archive-dates"></p>
+            <div class="fields">
+              <label>Ngày quan sát<input type="date" id="forecast-date" name="date" required></label>
+              <label>Giờ quan sát<select id="forecast-hour" name="hour" required></select></label>
+            </div>
+            <button type="submit"><i data-icon="bolt"></i>Dự báo</button>
+            <a class="link" id="archive-day" href="/">Xem tổng quan ngày<i data-icon="arrow"></i></a>
+          </form>
+          <p class="status" id="forecast-status" role="status"></p>
+        </article>
+        <article class="panel forecast-output">
+          <header class="panel-heading"><h2>Kết quả dự báo</h2><button id="export-forecast" class="link" hidden><i data-icon="download"></i>Xuất CSV</button></header>
+          <div id="forecast-empty">
+            <i data-icon="trend"></i>
+            <strong id="empty-title"></strong>
+            <p class="note" id="empty-copy"></p>
+          </div>
+          <div id="forecast-content" hidden aria-live="polite">
+            <div class="prediction" id="forecast-card">
+              <div><span id="forecast-target"></span><strong id="forecast-level"></strong></div>
+              <div class="ring" id="forecast-ring"><b id="forecast-percent"></b></div>
+            </div>
+            <div id="probability-list" class="probability-list"></div>
+            <h3>Thông tin đầu vào</h3>
+            <dl class="forecast-inputs">
+              <div><dt>Nguồn dữ liệu</dt><dd id="forecast-source"></dd></div>
+              <div><dt>Giờ quan sát</dt><dd id="forecast-at"></dd></div>
+              <div><dt>Lưu lượng</dt><dd id="forecast-volume"></dd></div>
+              <div><dt>Thời tiết</dt><dd id="forecast-weather"></dd></div>
+              <div><dt>Mô hình</dt><dd id="forecast-model"></dd></div>
+            </dl>
+            <p class="notice" id="forecast-missing" hidden></p>
+          </div>
+          <div class="thresholds">
+            <h3>Ngưỡng lưu lượng <small>Xe/giờ</small></h3>
+            <div id="threshold-grid"></div>
+            <p class="note">Mô hình học từ dữ liệu I-94 đến hết 2016. Xác suất chỉ mang tính tham khảo khi áp dụng cho năm mới hoặc điểm đo khác. Cần thêm tốc độ xe để đánh giá ùn tắc.</p>
+          </div>
+        </article>
+        <article class="panel history-panel" id="history-panel" hidden>
+          <header class="panel-heading">
+            <div><h2>24 giờ gần nhất đến giờ quan sát</h2><p id="history-range"></p></div>
+            <div class="chart-legend">
+              <span><i class="history-key" aria-hidden="true"></i> Giờ quan sát</span>
+              <span><i class="history-key at" aria-hidden="true"></i> Giờ đã chọn</span>
+              <span><i class="heat-gap" aria-hidden="true"></i> Thiếu bản ghi</span>
+            </div>
+          </header>
+          <div class="history-chart" role="img" aria-label="Biểu đồ cột xe mỗi giờ. Số liệu từng giờ được liệt kê trong bảng bên dưới.">
+            <div class="history-axis" id="history-axis" aria-hidden="true"></div>
+            <div class="history-bars" id="history-bars" aria-hidden="true"></div>
+            <div class="history-times" id="history-times" aria-hidden="true"></div>
+          </div>
+          <details>
+            <summary>Xem lịch sử từng giờ</summary>
+            <div class="table-wrap">
+              <table><thead><tr><th scope="col">Thời điểm</th><th scope="col">Xe/giờ</th></tr></thead><tbody id="history-table"></tbody></table>
+            </div>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section id="evaluation-screen" hidden>
+      <header class="page-header secondary-header">
+        <div class="page-copy">
+          <h1>Đánh giá mô hình</h1>
+          <p>So sánh bốn phương pháp trên các giờ có cùng mốc đối chiếu.</p>
+        </div>
+        <div class="controls">
+          <label for="evaluation-split"><span class="sr-only">Tập đánh giá</span><select id="evaluation-split"><option value="test">Test · 2018</option><option value="validation">Validation · 2017</option></select></label>
+        </div>
+      </header>
+      <p class="status" id="evaluation-status" role="status"></p>
+      <div id="evaluation-content" hidden>
+        <div class="summary evaluation-summary">
+          <article class="stat type-stat"><span class="stat-label"><i data-icon="layers"></i>Mô hình được chọn</span><strong id="evaluation-model"></strong><small>Theo macro-F1 năm 2017</small></article>
+          <article class="stat"><span class="stat-label"><i class="teal" data-icon="bars"></i>Macro-F1</span><strong id="evaluation-f1"></strong><small id="evaluation-f1-split"></small></article>
+          <article class="stat"><span class="stat-label"><i class="violet" data-icon="check"></i>Recall lớp Cao</span><strong id="evaluation-recall"></strong><small id="evaluation-recall-split"></small></article>
+        </div>
+        <div class="evaluation-grid">
+          <article class="panel">
+            <header class="panel-heading"><div><h2>So sánh phương pháp</h2><p id="evaluation-coverage"></p></div></header>
+            <div class="table-wrap">
+              <table class="scores"><thead><tr><th scope="col">Phương pháp</th><th scope="col">Macro-F1</th><th scope="col">Recall Cao</th></tr></thead><tbody id="evaluation-table"></tbody></table>
+            </div>
+          </article>
+          <article class="panel">
+            <header class="panel-heading matrix-heading">
+              <div><h2>Ma trận nhầm lẫn</h2><p>Hàng thực tế, cột dự báo</p></div>
+              <label for="matrix-method"><span class="sr-only">Phương pháp</span><select id="matrix-method"></select></label>
+            </header>
+            <div class="table-wrap" id="matrix-content"></div>
+          </article>
+        </div>
+        <article class="panel limits">
+          <h2>Giới hạn mô hình</h2>
+          <ul>
+            <li>Ba mức biểu thị lưu lượng. CSV thiếu tốc độ xe để đo ùn tắc trực tiếp.</li>
+            <li>Dữ liệu đánh giá kết thúc vào tháng 9/2018. Chưa kiểm định độ chính xác trên dữ liệu mới hoặc ở điểm đo khác.</li>
+            <li id="evaluation-cutoffs"></li>
+            <li>Các chỉ số so sánh chỉ dùng những mẫu có đủ mốc cho baseline tuần trước.</li>
+            <li>Kiểu ngày cần ít nhất 22 giờ quan sát. Cờ bất thường chỉ dùng để đối chiếu thêm.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <noscript>Cần bật JavaScript để xem dữ liệu và dự báo.</noscript>
+  </main>
+  <footer class="wrap"><span>I-94 Traffic &nbsp;·&nbsp; Minnesota, Hoa Kỳ</span><span>Metro Interstate Traffic Volume &nbsp;·&nbsp; <span id="data-range"></span></span></footer>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="panel-heading"><h2 id="guide-title">Hướng dẫn sử dụng</h2><form method="dialog"><button class="icon-button" aria-label="Đóng"><i data-icon="close"></i></button></form></div>
+    <h3>Xem một ngày trên I-94</h3>
+    <p>Chọn ngày trong kho dữ liệu 2012–2018. Nhấn một điểm trên biểu đồ hoặc một ô của bản đồ nhiệt để xem dự báo từ giờ đó. Các giờ nội suy chỉ dùng để phân tích ngày.</p>
+    <h3>Dự báo với số liệu mới</h3>
+    <p>Chọn Nhập tay hoặc Tệp CSV. Dùng số xe trong một giờ đã đo xong, theo giờ Minnesota. Web không kết nối với cảm biến trực tiếp.</p>
+    <h3>Đọc kết quả</h3>
+    <p>Vòng tròn thể hiện xác suất ước tính của mức được dự báo. Các mức Thấp, Vừa và Cao phản ánh số xe đi qua điểm đo. Cờ bất thường chỉ cho biết ngày khác biệt so với cụm.</p>
+    <a class="button" href="/du-bao">Nhập số liệu mới<i data-icon="arrow"></i></a>
+  </dialog>
+</body>
+</html>

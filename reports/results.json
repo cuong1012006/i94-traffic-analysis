@@ -1,0 +1,354 @@
+{
+  "cleaning": {
+    "raw_rows": 48204,
+    "observed_hours": 40575,
+    "merged_rows": 7629,
+    "invalid_temperature_rows": 10,
+    "missing_temperature_hours": 10,
+    "invalid_rain_rows": 1,
+    "missing_rain_hours": 1,
+    "holiday_days": 53,
+    "holiday_hours": 1203,
+    "gaps": 2588,
+    "missing_hours": 11976,
+    "valid_next_hours": 37986,
+    "first_at": "2012-10-02T09:00:00",
+    "last_at": "2018-09-30T23:00:00"
+  },
+  "observed_hours_by_split": {
+    "Train": 25329,
+    "Validation": 8713,
+    "Test": 6533
+  },
+  "day_coverage": {
+    "Train": {
+      "observed_days": 1222,
+      "eligible_days": 816
+    },
+    "Validation": {
+      "observed_days": 365,
+      "eligible_days": 359
+    },
+    "Test": {
+      "observed_days": 273,
+      "eligible_days": 271
+    }
+  },
+  "clustering": {
+    "selected_k": 2,
+    "elbow_k": 4,
+    "silhouette_k": 2,
+    "scores": [
+      {
+        "k": 2,
+        "inertia": 679.5312079072518,
+        "silhouette": 0.7017902204247449
+      },
+      {
+        "k": 3,
+        "inertia": 594.3552161029504,
+        "silhouette": 0.5831068207927715
+      },
+      {
+        "k": 4,
+        "inertia": 529.8260612687764,
+        "silhouette": 0.25843719877040666
+      },
+      {
+        "k": 5,
+        "inertia": 491.0428871490883,
+        "silhouette": 0.2599595816571167
+      },
+      {
+        "k": 6,
+        "inertia": 459.60707653579135,
+        "silhouette": 0.26042468694825566
+      },
+      {
+        "k": 7,
+        "inertia": 440.6254107069451,
+        "silhouette": 0.19874519385505723
+      },
+      {
+        "k": 8,
+        "inertia": 422.6014051182343,
+        "silhouette": 0.2223267491165253
+      }
+    ],
+    "train_counts": {
+      "0": {
+        "days": 558,
+        "weekends": 1,
+        "holidays": 11
+      },
+      "1": {
+        "days": 258,
+        "weekends": 238,
+        "holidays": 16
+      }
+    }
+  },
+  "anomalies": {
+    "train_p95": {
+      "shape_distance": 1.4630424465238856,
+      "volume_deviation_abs": 0.21082898865654215
+    },
+    "train_cluster_medians": {
+      "0": 86868.0,
+      "1": 61665.5
+    },
+    "counts": {
+      "Train": {
+        "days": 816,
+        "shape_flags": 41,
+        "volume_flags": 41,
+        "both": 13,
+        "flagged": 69
+      },
+      "Validation": {
+        "days": 359,
+        "shape_flags": 12,
+        "volume_flags": 16,
+        "both": 2,
+        "flagged": 26
+      },
+      "Test": {
+        "days": 271,
+        "shape_flags": 12,
+        "volume_flags": 18,
+        "both": 6,
+        "flagged": 24
+      }
+    }
+  },
+  "forecast": {
+    "selected_model": "Random Forest",
+    "train_cutoffs": [
+      2098.0,
+      4542.0
+    ],
+    "coverage": {
+      "Train": {
+        "pairs": 22773,
+        "common_pairs": 20631
+      },
+      "Validation": {
+        "pairs": 8692,
+        "common_pairs": 8646
+      },
+      "Test": {
+        "pairs": 6521,
+        "common_pairs": 6502
+      }
+    },
+    "evaluation": {
+      "validation": [
+        {
+          "method": "Giữ mức hiện tại",
+          "samples": 8646,
+          "macro_f1": 0.7991922348769585,
+          "recall_high": 0.8442006269592477,
+          "confusion_matrix": [
+            [
+              2263,
+              372,
+              1
+            ],
+            [
+              369,
+              1959,
+              492
+            ],
+            [
+              0,
+              497,
+              2693
+            ]
+          ]
+        },
+        {
+          "method": "Cùng giờ tuần trước",
+          "samples": 8646,
+          "macro_f1": 0.8821843239661771,
+          "recall_high": 0.8843260188087775,
+          "confusion_matrix": [
+            [
+              2483,
+              136,
+              17
+            ],
+            [
+              139,
+              2313,
+              368
+            ],
+            [
+              16,
+              353,
+              2821
+            ]
+          ]
+        },
+        {
+          "method": "Logistic Regression",
+          "samples": 8646,
+          "macro_f1": 0.9311132190284029,
+          "recall_high": 0.938244514106583,
+          "confusion_matrix": [
+            [
+              2527,
+              108,
+              1
+            ],
+            [
+              105,
+              2528,
+              187
+            ],
+            [
+              0,
+              197,
+              2993
+            ]
+          ]
+        },
+        {
+          "method": "Random Forest",
+          "samples": 8646,
+          "macro_f1": 0.9430944932431092,
+          "recall_high": 0.9423197492163009,
+          "confusion_matrix": [
+            [
+              2578,
+              58,
+              0
+            ],
+            [
+              89,
+              2566,
+              165
+            ],
+            [
+              0,
+              184,
+              3006
+            ]
+          ]
+        }
+      ],
+      "test": [
+        {
+          "method": "Giữ mức hiện tại",
+          "samples": 6502,
+          "macro_f1": 0.8025069587506685,
+          "recall_high": 0.8449312714776632,
+          "confusion_matrix": [
+            [
+              1734,
+              282,
+              1
+            ],
+            [
+              282,
+              1516,
+              359
+            ],
+            [
+              0,
+              361,
+              1967
+            ]
+          ]
+        },
+        {
+          "method": "Cùng giờ tuần trước",
+          "samples": 6502,
+          "macro_f1": 0.8628988327829225,
+          "recall_high": 0.8565292096219931,
+          "confusion_matrix": [
+            [
+              1858,
+              138,
+              21
+            ],
+            [
+              141,
+              1750,
+              266
+            ],
+            [
+              25,
+              309,
+              1994
+            ]
+          ]
+        },
+        {
+          "method": "Logistic Regression",
+          "samples": 6502,
+          "macro_f1": 0.9353563851284997,
+          "recall_high": 0.9467353951890034,
+          "confusion_matrix": [
+            [
+              1924,
+              92,
+              1
+            ],
+            [
+              77,
+              1952,
+              128
+            ],
+            [
+              0,
+              124,
+              2204
+            ]
+          ]
+        },
+        {
+          "method": "Random Forest",
+          "samples": 6502,
+          "macro_f1": 0.9416041369995408,
+          "recall_high": 0.9553264604810997,
+          "confusion_matrix": [
+            [
+              1954,
+              62,
+              1
+            ],
+            [
+              75,
+              1943,
+              139
+            ],
+            [
+              0,
+              104,
+              2224
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "figures": [
+    "figures/eda_do_phu.png",
+    "figures/eda_luu_luong_theo_gio.png",
+    "figures/eda_luu_luong_thoi_tiet.png",
+    "figures/chon_so_cum.png",
+    "figures/tam_cum.png",
+    "figures/bat_thuong.png",
+    "figures/ma_tran_nham_lan.png",
+    "figures/so_sanh_du_bao.png",
+    "figures/ban_do_nhiet_tuan.png",
+    "figures/lich_su_24_gio.png"
+  ],
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2"
+  }
+}

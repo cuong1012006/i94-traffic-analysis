@@ -1,0 +1,38 @@
+# Python và Jupyter
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mplconfig/
+
+# Cấu hình riêng
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Kết quả trung gian và bản sao cục bộ
+/data/processed/
+/legacy/
+/i94-traffic-ml/
+/i94-traffic-public/
+/i94-check-probabilities.bin
+
+# Gói phát hành, tệp mô hình tạm và các định dạng dữ liệu dung lượng lớn
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.joblib.tmp
+*.parquet
+*.npy
+*.npz
+*.pkl
+*.log
+.DS_Store
+Thumbs.db
