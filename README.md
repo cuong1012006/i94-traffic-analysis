@@ -90,9 +90,9 @@ Ma trận nhầm lẫn và điểm chưa làm tròn được xuất từ cùng l
 
 ## Thành viên
 
-| Họ và tên | MSSV |
-| Nguyễn Xuân Cương| 12424043 |
-| | |
+| Họ và tên | MSSV |...|
+| Nguyễn Xuân Cương| 12424043 |...|
+| | | |
 
 ## Tài liệu và kho tham khảo
 
